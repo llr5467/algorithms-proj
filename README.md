@@ -24,7 +24,8 @@
 ## 준비물
 
 **GitHub 계정 하나면 됩니다.** 로컬에서 돌리려면 Git과 Docker가 필요합니다.
-컴파일러와 Python은 컨테이너 이미지 안에 들어 있어 따로 설치하지 않습니다.
+컴파일러, Python, matplotlib은 컨테이너 이미지 안에 들어 있어 따로 설치하지
+않습니다.
 
 ## 시작하기 (권장): Codespaces
 
@@ -100,6 +101,44 @@ OK
 테스트가 하나라도 실패하면 `make`가 0이 아닌 코드로 끝납니다. 과제를 내기
 전에 이 명령이 통과하는지 확인하세요.
 
+## 경로 알고리즘 실험
+
+같은 4방향 격자에서 BFS, Dijkstra, A*를 비교합니다. 각 탐색은 `(경로, 비용,
+확장한 노드 수)`를 반환합니다. 빠른 확인은 다음 명령으로 실행합니다. 전체
+실험은 `--quick`을 빼고 실행하며, 결과는 `results/results.csv`에 저장됩니다.
+
+```sh
+python3 src/main.py --grid --weighted --seed 7
+python3 src/run_experiments.py --quick
+python3 src/run_experiments.py
+```
+
+`src/main.py`는 기본 실행 시 정렬 예제를 실행하고, `--grid`를 지정하면 경로
+알고리즘을 비교합니다. 격자 크기와 장애물 비율은 `--size`, `--obstacle-ratio`로
+바꿀 수 있습니다.
+
+그래프와 탐색 시각화 이미지는 다음 명령으로 `figures/`에 저장합니다.
+
+```sh
+python3 src/plot.py
+python3 src/visualize.py
+```
+
+`make test`는 C/Python 정렬 예제와 경로 탐색 단위 테스트를 실행합니다. 무작위
+격자에 대한 추가 정확성 검사는 `python3 test_correct.py`로 실행합니다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `src/grid.py` | 격자·미로 생성 및 공통 4방향 `neighbors()` |
+| `src/algorithms.py` | BFS, Dijkstra, A* |
+| `src/run_experiments.py` | 시간·메모리·확장 노드 측정, CSV 저장 |
+| `src/plot.py` | 실험 결과 그래프 생성 |
+| `src/visualize.py` | 탐색 영역과 최종 경로 시각화 |
+
+`src/plot.py`는 `results/results.csv`를 읽고, 작은 격자 시간 그래프는 실행할 때
+새로 측정합니다. CSV에 n=200 결과가 없으면 확장 노드 그래프용 비가중치 표본을
+seed 0~2로 생성합니다.
+
 | 명령 | 하는 일 |
 | --- | --- |
 | `make run` | 예제 실행 (C · Python) |
@@ -170,10 +209,13 @@ algorithm-env/
 ├── .vscode/                         # 빌드·디버그 설정 (F5, Cmd+Shift+B)
 ├── Makefile                         # run · test · debug · clean
 ├── src/
-│   ├── sort.h · sort.c              # C 구현
-│   ├── main.c                       # C 실행 예제
-│   ├── sort.py                      # Python 구현
-│   └── main.py                      # Python 실행 예제
+│   ├── sort.h · sort.c              # C 정렬 예제
+│   ├── main.c · main.py             # 정렬 실행 예제
+│   ├── sort.py                      # Python 정렬 예제
+│   ├── grid.py · algorithms.py      # 격자 생성과 경로 탐색
+│   ├── run_experiments.py           # 성능 실험
+│   ├── plot.py                      # 실험 그래프
+│   └── visualize.py                 # 경로 탐색 시각화
 └── tests/
     ├── test_sort.c                  # C 유닛 테스트 (표준 C만 사용)
     └── test_sort.py                 # Python 유닛 테스트 (unittest)
